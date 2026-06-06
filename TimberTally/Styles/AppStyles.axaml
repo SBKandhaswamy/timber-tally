@@ -1,0 +1,178 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ===== Color Resources ===== -->
+    <Styles.Resources>
+        <Color x:Key="BrandBrown">#6B4226</Color>
+        <Color x:Key="BrandBrownLight">#8B5E3C</Color>
+        <Color x:Key="BrandCream">#FDF6EC</Color>
+        <Color x:Key="BrandGold">#C8922A</Color>
+        <Color x:Key="BrandGoldLight">#F0C060</Color>
+        <Color x:Key="BrandGreen">#4A7C59</Color>
+        <Color x:Key="BrandRed">#B03A2E</Color>
+        <Color x:Key="SurfaceLight">#FFFFFF</Color>
+        <Color x:Key="SurfaceMid">#F5EDE0</Color>
+        <Color x:Key="BorderColor">#D9C4A8</Color>
+        <Color x:Key="TextPrimary">#2C1A0E</Color>
+        <Color x:Key="TextSecondary">#7A5C40</Color>
+
+        <SolidColorBrush x:Key="BrandBrownBrush" Color="{StaticResource BrandBrown}"/>
+        <SolidColorBrush x:Key="BrandBrownLightBrush" Color="{StaticResource BrandBrownLight}"/>
+        <SolidColorBrush x:Key="BrandCreamBrush" Color="{StaticResource BrandCream}"/>
+        <SolidColorBrush x:Key="BrandGoldBrush" Color="{StaticResource BrandGold}"/>
+        <SolidColorBrush x:Key="BrandGoldLightBrush" Color="{StaticResource BrandGoldLight}"/>
+        <SolidColorBrush x:Key="BrandGreenBrush" Color="{StaticResource BrandGreen}"/>
+        <SolidColorBrush x:Key="BrandRedBrush" Color="{StaticResource BrandRed}"/>
+        <SolidColorBrush x:Key="SurfaceLightBrush" Color="{StaticResource SurfaceLight}"/>
+        <SolidColorBrush x:Key="SurfaceMidBrush" Color="{StaticResource SurfaceMid}"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimary}"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondary}"/>
+    </Styles.Resources>
+
+    <!-- ===== Window ===== -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{StaticResource BrandCreamBrush}"/>
+        <Setter Property="FontFamily" Value="Inter,Segoe UI,Arial"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+    </Style>
+
+    <!-- ===== Card / Panel ===== -->
+    <Style Selector="Border.Card">
+        <Setter Property="Background" Value="{StaticResource SurfaceLightBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="16"/>
+    </Style>
+
+    <Style Selector="Border.CategoryCard">
+        <Setter Property="Background" Value="{StaticResource SurfaceLightBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BrandBrownLightBrush}"/>
+        <Setter Property="BorderThickness" Value="1.5"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="16"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+
+    <!-- ===== Buttons ===== -->
+    <Style Selector="Button.Primary">
+        <Setter Property="Background" Value="{StaticResource BrandBrownBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.Primary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BrandBrownLightBrush}"/>
+    </Style>
+
+    <Style Selector="Button.Secondary">
+        <Setter Property="Background" Value="{StaticResource SurfaceMidBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.Danger">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource BrandRedBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="6,4"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FontSize" Value="14"/>
+    </Style>
+    <Style Selector="Button.Danger:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#FDECEA"/>
+    </Style>
+
+    <Style Selector="Button.AddCategory">
+        <Setter Property="Background" Value="{StaticResource BrandGoldBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="16,9"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.AddCategory:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BrandGoldLightBrush}"/>
+    </Style>
+
+    <Style Selector="Button.AddRow">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource BrandGreenBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BrandGreenBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="Padding" Value="10,5"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <!-- ===== TextBox ===== -->
+    <Style Selector="TextBox">
+        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="Background" Value="{StaticResource SurfaceLightBrush}"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{StaticResource BrandBrownBrush}"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+
+    <!-- ===== Labels ===== -->
+    <Style Selector="TextBlock.FieldLabel">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Margin" Value="0,0,0,3"/>
+    </Style>
+
+    <Style Selector="TextBlock.CategoryTitle">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{StaticResource BrandBrownBrush}"/>
+    </Style>
+
+    <Style Selector="TextBlock.SectionHeader">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+        <Setter Property="Margin" Value="0,12,0,6"/>
+    </Style>
+
+    <Style Selector="TextBlock.SummaryTotal">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{StaticResource BrandBrownBrush}"/>
+    </Style>
+
+    <Style Selector="TextBlock.GrandTotal">
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{StaticResource BrandGreenBrush}"/>
+    </Style>
+
+    <!-- ===== Separator ===== -->
+    <Style Selector="Separator">
+        <Setter Property="Background" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="Margin" Value="0,8"/>
+    </Style>
+
+    <!-- ===== ScrollViewer ===== -->
+    <Style Selector="ScrollViewer">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+    </Style>
+
+</Styles>
