@@ -4,6 +4,8 @@
              RequestedThemeVariant="Light">
     <Application.Styles>
         <FluentTheme />
+        <!-- Required: DataGrid has its own theme that must be loaded separately -->
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
         <StyleInclude Source="avares://WoodCalculator/Styles/AppStyles.axaml"/>
     </Application.Styles>
 </Application>

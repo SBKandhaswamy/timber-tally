@@ -1,0 +1,277 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:WoodCalculator.ViewModels"
+        xmlns:conv="using:WoodCalculator.Converters"
+        x:Class="WoodCalculator.Views.SummaryDetailWindow"
+        x:DataType="vm:SummaryDetailViewModel"
+        Title="Summary Detail — Timber Tally"
+        Width="980" Height="600"
+        MinWidth="700" MinHeight="400"
+        WindowStartupLocation="CenterOwner"
+        Background="#FDF6EC">
+
+    <Window.Resources>
+        <conv:RowKindToBackgroundConverter  x:Key="RowKindBg"/>
+        <conv:RowKindToForegroundConverter  x:Key="RowKindFg"/>
+        <conv:RowKindToFontWeightConverter  x:Key="RowKindFw"/>
+        <conv:RowKindToFontSizeConverter    x:Key="RowKindFs"/>
+    </Window.Resources>
+
+    <Window.Styles>
+        <!-- DataGrid base -->
+        <Style Selector="DataGrid">
+            <Setter Property="Background"           Value="White"/>
+            <Setter Property="BorderBrush"          Value="#D9C4A8"/>
+            <Setter Property="BorderThickness"      Value="1"/>
+            <Setter Property="GridLinesVisibility"  Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#EDE0CE"/>
+            <Setter Property="RowBackground"        Value="White"/>
+            <Setter Property="FontSize"             Value="12"/>
+            <Setter Property="CanUserReorderColumns" Value="False"/>
+            <Setter Property="CanUserResizeColumns"  Value="True"/>
+            <Setter Property="CanUserSortColumns"    Value="False"/>
+            <Setter Property="IsReadOnly"            Value="True"/>
+            <Setter Property="SelectionMode"         Value="Single"/>
+        </Style>
+
+        <Style Selector="DataGridRow:nth-child(even)">
+            <Setter Property="Background" Value="#FDFAF5"/>
+        </Style>
+
+        <!-- Column header -->
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="Background"   Value="#6B4226"/>
+            <Setter Property="Foreground"   Value="White"/>
+            <Setter Property="FontWeight"   Value="SemiBold"/>
+            <Setter Property="FontSize"     Value="11"/>
+            <Setter Property="Padding"      Value="10,8"/>
+            <Setter Property="BorderBrush"  Value="#8B5E3C"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        </Style>
+
+        <!-- Data rows - apply RowKind-based styling via CellTemplate -->
+        <Style Selector="DataGridRow">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+
+        <Style Selector="DataGridCell">
+            <Setter Property="Padding"          Value="10,6"/>
+            <Setter Property="BorderThickness"  Value="0"/>
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+
+        <!-- ══ HEADER BAR ══ -->
+        <Border DockPanel.Dock="Top"
+                Background="#6B4226"
+                Padding="20,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="📋" FontSize="20" VerticalAlignment="Center"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="SUMMARY DETAIL"
+                                   Foreground="White" FontWeight="Bold"
+                                   FontSize="15" LetterSpacing="2"/>
+                        <TextBlock Foreground="#D4B896" FontSize="11"
+                                   Text="{Binding ProjectName, StringFormat=Project: {0}}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Grand Total chip + Close -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                    <Border Background="#3D2510" CornerRadius="6" Padding="14,8">
+                        <StackPanel Orientation="Horizontal" Spacing="20">
+                            <StackPanel>
+                                <TextBlock Text="Total Cu.Ft" Foreground="#D4B896" FontSize="10"/>
+                                <TextBlock Foreground="White" FontWeight="Bold" FontSize="14"
+                                           Text="{Binding GrandTotalCubicFeet, StringFormat={}{0:F3}}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Grand Total" Foreground="#D4B896" FontSize="10"/>
+                                <TextBlock Foreground="#F0C060" FontWeight="Bold" FontSize="16"
+                                           Text="{Binding GrandTotalAmount, StringFormat=₹{0:N2}}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Content="✕  Close"
+                            Background="Transparent"
+                            Foreground="White"
+                            BorderBrush="#9A7250"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="12,7"
+                            FontSize="12"
+                            Cursor="Hand"
+                            Name="CloseButton"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ══ LEGEND BAR ══ -->
+        <Border DockPanel.Dock="Top"
+                Background="#F5EDE0"
+                BorderBrush="#D9C4A8"
+                BorderThickness="0,0,0,1"
+                Padding="20,6">
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <TextBlock Text="Press Esc to close   |   F6 to refresh" 
+                           Foreground="#7A5C40" FontSize="11"/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Width="14" Height="14" CornerRadius="3" Background="White" BorderBrush="#D9C4A8" BorderThickness="1" VerticalAlignment="Center"/>
+                    <TextBlock Text="Piece row" Foreground="#7A5C40" FontSize="11" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Width="14" Height="14" CornerRadius="3" Background="#F5EDE0" BorderBrush="#C8922A" BorderThickness="1" VerticalAlignment="Center"/>
+                    <TextBlock Text="Category / Type subtotal" Foreground="#7A5C40" FontSize="11" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Width="14" Height="14" CornerRadius="3" Background="#3D2510" VerticalAlignment="Center"/>
+                    <TextBlock Text="Grand total" Foreground="#7A5C40" FontSize="11" VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ══ DATA GRID ══ -->
+        <DataGrid ItemsSource="{Binding Rows}"
+                  Margin="16,12,16,16">
+            <DataGrid.Columns>
+
+                <!-- Category -->
+                <DataGridTemplateColumn Header="Category / Label" Width="220">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:SummaryDetailRow}">
+                            <Border Background="{Binding Kind, Converter={StaticResource RowKindBg}}"
+                                    Padding="10,6">
+                                <TextBlock Text="{Binding CategoryName}"
+                                           Foreground="{Binding Kind, Converter={StaticResource RowKindFg}}"
+                                           FontWeight="{Binding Kind, Converter={StaticResource RowKindFw}}"
+                                           FontSize="{Binding Kind, Converter={StaticResource RowKindFs}}"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Wood Type -->
+                <DataGridTemplateColumn Header="Wood Type" Width="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:SummaryDetailRow}">
+                            <Border Background="{Binding Kind, Converter={StaticResource RowKindBg}}"
+                                    Padding="10,6">
+                                <TextBlock Text="{Binding WoodType}"
+                                           Foreground="{Binding Kind, Converter={StaticResource RowKindFg}}"
+                                           FontWeight="{Binding Kind, Converter={StaticResource RowKindFw}}"
+                                           FontSize="{Binding Kind, Converter={StaticResource RowKindFs}}"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Width (in) -->
+                <DataGridTemplateColumn Header="Width (in)" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:SummaryDetailRow}">
+                            <Border Background="{Binding Kind, Converter={StaticResource RowKindBg}}"
+                                    Padding="10,6">
+                                <TextBlock Text="{Binding Width}"
+                                           Foreground="{Binding Kind, Converter={StaticResource RowKindFg}}"
+                                           HorizontalAlignment="Right"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Thickness (in) -->
+                <DataGridTemplateColumn Header="Thick (in)" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:SummaryDetailRow}">
+                            <Border Background="{Binding Kind, Converter={StaticResource RowKindBg}}"
+                                    Padding="10,6">
+                                <TextBlock Text="{Binding Thickness}"
+                                           Foreground="{Binding Kind, Converter={StaticResource RowKindFg}}"
+                                           HorizontalAlignment="Right"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Length (ft) -->
+                <DataGridTemplateColumn Header="Length (ft)" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:SummaryDetailRow}">
+                            <Border Background="{Binding Kind, Converter={StaticResource RowKindBg}}"
+                                    Padding="10,6">
+                                <TextBlock Text="{Binding Length}"
+                                           Foreground="{Binding Kind, Converter={StaticResource RowKindFg}}"
+                                           HorizontalAlignment="Right"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Qty -->
+                <DataGridTemplateColumn Header="Qty" Width="55">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:SummaryDetailRow}">
+                            <Border Background="{Binding Kind, Converter={StaticResource RowKindBg}}"
+                                    Padding="10,6">
+                                <TextBlock Text="{Binding Quantity}"
+                                           Foreground="{Binding Kind, Converter={StaticResource RowKindFg}}"
+                                           HorizontalAlignment="Center"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Cu.Ft -->
+                <DataGridTemplateColumn Header="Cu. Ft" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:SummaryDetailRow}">
+                            <Border Background="{Binding Kind, Converter={StaticResource RowKindBg}}"
+                                    Padding="10,6">
+                                <TextBlock Text="{Binding CubicFeetDisplay}"
+                                           Foreground="{Binding Kind, Converter={StaticResource RowKindFg}}"
+                                           FontWeight="{Binding Kind, Converter={StaticResource RowKindFw}}"
+                                           HorizontalAlignment="Right"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Price/Cft -->
+                <DataGridTemplateColumn Header="Price / Cft" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:SummaryDetailRow}">
+                            <Border Background="{Binding Kind, Converter={StaticResource RowKindBg}}"
+                                    Padding="10,6">
+                                <TextBlock Text="{Binding PriceDisplay}"
+                                           Foreground="{Binding Kind, Converter={StaticResource RowKindFg}}"
+                                           HorizontalAlignment="Right"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Amount -->
+                <DataGridTemplateColumn Header="Amount (₹)" Width="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:SummaryDetailRow}">
+                            <Border Background="{Binding Kind, Converter={StaticResource RowKindBg}}"
+                                    Padding="10,6">
+                                <TextBlock Text="{Binding AmountDisplay}"
+                                           Foreground="{Binding Kind, Converter={StaticResource RowKindFg}}"
+                                           FontWeight="{Binding Kind, Converter={StaticResource RowKindFw}}"
+                                           FontSize="{Binding Kind, Converter={StaticResource RowKindFs}}"
+                                           HorizontalAlignment="Right"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+            </DataGrid.Columns>
+        </DataGrid>
+
+    </DockPanel>
+</Window>
