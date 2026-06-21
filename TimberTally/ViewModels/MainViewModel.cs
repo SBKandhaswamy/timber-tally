@@ -1,8 +1,6 @@
-using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using ReactiveUI;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -16,10 +14,14 @@ namespace WoodCalculator.ViewModels;
 public class MainViewModel : ReactiveObject
 {
     private string _projectName = "New Project";
-    private string? _currentFilePath;
+    private IStorageFile? _currentFile;
+    private string? _currentFileName;
     private double _grandTotalCubicFeet;
     private double _grandTotalAmount;
     private string _statusMessage = "Ready";
+    private IStorageProvider? _storageProvider;
+    private SummaryDetailViewModel? _summaryDetailViewModel;
+    private bool _isSummaryDetailVisible;
 
     public string ProjectName
     {
@@ -31,6 +33,24 @@ public class MainViewModel : ReactiveObject
     {
         get => _statusMessage;
         set => this.RaiseAndSetIfChanged(ref _statusMessage, value);
+    }
+
+    public IStorageProvider? StorageProvider
+    {
+        get => _storageProvider;
+        set => this.RaiseAndSetIfChanged(ref _storageProvider, value);
+    }
+
+    public SummaryDetailViewModel? SummaryDetailViewModel
+    {
+        get => _summaryDetailViewModel;
+        private set => this.RaiseAndSetIfChanged(ref _summaryDetailViewModel, value);
+    }
+
+    public bool IsSummaryDetailVisible
+    {
+        get => _isSummaryDetailVisible;
+        private set => this.RaiseAndSetIfChanged(ref _isSummaryDetailVisible, value);
     }
 
     public double GrandTotalCubicFeet
@@ -54,9 +74,6 @@ public class MainViewModel : ReactiveObject
     public ICommand SaveProjectCommand { get; }
     public ICommand SaveAsProjectCommand { get; }
     public ICommand OpenProjectCommand { get; }
-
-    // Window reference needed for dialogs
-    public Window? OwnerWindow { get; set; }
 
     public MainViewModel()
     {
@@ -145,31 +162,43 @@ public class MainViewModel : ReactiveObject
 
         GrandTotalCubicFeet = Categories.Sum(c => c.TotalCubicFeet);
         GrandTotalAmount = Categories.Sum(c => c.TotalAmount);
+
+        if (IsSummaryDetailVisible)
+        {
+            SummaryDetailViewModel = new SummaryDetailViewModel(this, CloseSummaryDetailOverlay);
+        }
     }
 
     // ── Persistence ────────────────────────────────────────────
 
     private void NewProject()
     {
-        _currentFilePath = null;
+        _currentFile = null;
+        _currentFileName = null;
         ProjectName = "New Project";
         Categories.Clear();
         AddCategory();
         StatusMessage = "New project created.";
+        RefreshSummary();
     }
 
     private async Task SaveProject()
     {
-        if (_currentFilePath == null)
+        if (_currentFile == null)
             await SaveAsProject();
         else
-            await WriteToFile(_currentFilePath);
+            await WriteToFile(_currentFile);
     }
 
     private async Task SaveAsProject()
     {
-        if (OwnerWindow == null) return;
-        var file = await OwnerWindow.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        if (StorageProvider == null || !StorageProvider.CanSave)
+        {
+            StatusMessage = "Save is not available in this host.";
+            return;
+        }
+
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "Save Wood Calculator Project",
             DefaultExtension = "woodcalc",
@@ -183,12 +212,13 @@ public class MainViewModel : ReactiveObject
 
         if (file != null)
         {
-            _currentFilePath = file.Path.LocalPath;
-            await WriteToFile(_currentFilePath);
+            _currentFile = file;
+            _currentFileName = file.Name;
+            await WriteToFile(file);
         }
     }
 
-    private async Task WriteToFile(string path)
+    private async Task WriteToFile(IStorageFile file)
     {
         try
         {
@@ -198,8 +228,13 @@ public class MainViewModel : ReactiveObject
                 Categories = Categories.Select(c => c.ToModel()).ToList()
             };
             var json = JsonSerializer.Serialize(project, new JsonSerializerOptions { WriteIndented = true });
-            await File.WriteAllTextAsync(path, json);
-            StatusMessage = $"Saved: {Path.GetFileName(path)}";
+            await using var stream = await file.OpenWriteAsync();
+            await using var writer = new StreamWriter(stream);
+            await writer.WriteAsync(json);
+            await writer.FlushAsync();
+            _currentFile = file;
+            _currentFileName = file.Name;
+            StatusMessage = $"Saved: {_currentFileName}";
         }
         catch (Exception ex)
         {
@@ -209,8 +244,13 @@ public class MainViewModel : ReactiveObject
 
     private async Task OpenProject()
     {
-        if (OwnerWindow == null) return;
-        var files = await OwnerWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        if (StorageProvider == null || !StorageProvider.CanOpen)
+        {
+            StatusMessage = "Open is not available in this host.";
+            return;
+        }
+
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = "Open Wood Calculator Project",
             AllowMultiple = false,
@@ -223,11 +263,14 @@ public class MainViewModel : ReactiveObject
         if (files.Count == 0) return;
         try
         {
-            var json = await File.ReadAllTextAsync(files[0].Path.LocalPath);
+            await using var stream = await files[0].OpenReadAsync();
+            using var reader = new StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
             var project = JsonSerializer.Deserialize<WoodProject>(json);
             if (project == null) return;
 
-            _currentFilePath = files[0].Path.LocalPath;
+            _currentFile = files[0];
+            _currentFileName = files[0].Name;
             ProjectName = project.ProjectName;
 
             Categories.Clear();
@@ -239,11 +282,22 @@ public class MainViewModel : ReactiveObject
             }
 
             RefreshSummary();
-            StatusMessage = $"Opened: {Path.GetFileName(_currentFilePath)}";
+            StatusMessage = $"Opened: {_currentFileName}";
         }
         catch (Exception ex)
         {
             StatusMessage = $"Error opening: {ex.Message}";
         }
+    }
+
+    public void ShowSummaryDetailOverlay()
+    {
+        SummaryDetailViewModel = new SummaryDetailViewModel(this, CloseSummaryDetailOverlay);
+        IsSummaryDetailVisible = true;
+    }
+
+    public void CloseSummaryDetailOverlay()
+    {
+        IsSummaryDetailVisible = false;
     }
 }

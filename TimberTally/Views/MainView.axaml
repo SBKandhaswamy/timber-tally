@@ -1,0 +1,336 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WoodCalculator.ViewModels"
+             xmlns:conv="using:WoodCalculator.Converters"
+             xmlns:views="using:WoodCalculator.Views"
+             x:Class="WoodCalculator.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="#F5EFE6">
+
+    <UserControl.Resources>
+        <conv:BoolToFontWeightConverter x:Key="BoolToFontWeight"/>
+        <conv:BoolToBackgroundConverter x:Key="BoolToBackground"/>
+        <conv:BoolToForegroundConverter x:Key="BoolToForeground"/>
+        <conv:NonZeroToVisibilityConverter x:Key="NonZeroToVis"/>
+    </UserControl.Resources>
+
+    <Grid>
+        <DockPanel>
+            <Border DockPanel.Dock="Top"
+                    Background="{StaticResource BrandBrownBrush}"
+                    Padding="16,10">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Wood Calculator"
+                                       Foreground="White"
+                                       FontWeight="Bold"
+                                       FontSize="16"
+                                       LetterSpacing="2"/>
+                            <TextBlock Text="Cubic Feet and Cost Estimator"
+                                       Foreground="#D4B896"
+                                       FontSize="10"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="8">
+                        <TextBlock Text="Project:"
+                                   Foreground="#D4B896"
+                                   VerticalAlignment="Center"
+                                   FontSize="12"/>
+                        <TextBox Text="{Binding ProjectName}"
+                                 Width="220"
+                                 Background="#7A5230"
+                                 Foreground="White"
+                                 BorderBrush="#9A7250"
+                                 BorderThickness="1"
+                                 CornerRadius="4"
+                                 Padding="8,4"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                        <Button Content="New" Classes="Secondary" Command="{Binding NewProjectCommand}"/>
+                        <Button Content="Open" Classes="Secondary" Command="{Binding OpenProjectCommand}"/>
+                        <Button Content="Save" Classes="Secondary" Command="{Binding SaveProjectCommand}"/>
+                        <Button Content="Save As" Classes="Secondary" Command="{Binding SaveAsProjectCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border DockPanel.Dock="Bottom"
+                    Background="{StaticResource SurfaceMidBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="16,5">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding StatusMessage}"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               FontSize="11"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="F6 - Open Detail Summary View"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               FontSize="11"
+                               Opacity="0.6"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,340">
+                <DockPanel Grid.Column="0" Margin="16,12,8,12">
+                    <Button DockPanel.Dock="Bottom"
+                            Classes="AddCategory"
+                            Command="{Binding AddCategoryCommand}"
+                            HorizontalAlignment="Left"
+                            Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="+" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <TextBlock Text="Add Wood Category" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Categories}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:WoodCategoryViewModel}">
+                                    <Border Classes="CategoryCard">
+                                        <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+                                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,12">
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="Category Name" Classes="FieldLabel"/>
+                                                    <TextBox Text="{Binding CategoryName}"
+                                                             Watermark="e.g. Door Frame, Roofing"
+                                                             Width="180"
+                                                             HorizontalAlignment="Left"/>
+                                                </StackPanel>
+
+                                                <Border Grid.Column="1"
+                                                        Background="{StaticResource SurfaceMidBrush}"
+                                                        BorderBrush="{StaticResource BorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="6"
+                                                        Padding="10,6"
+                                                        VerticalAlignment="Bottom"
+                                                        Margin="0,0,8,0">
+                                                    <StackPanel>
+                                                        <TextBlock FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" Text="Total Cft"/>
+                                                        <TextBlock FontSize="14" FontWeight="Bold"
+                                                                   Foreground="{StaticResource BrandBrownBrush}"
+                                                                   Text="{Binding TotalCubicFeet, StringFormat={}{0:F3}}"/>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <Border Grid.Column="1"
+                                                        Background="#F0FFF6"
+                                                        BorderBrush="{StaticResource BrandGreenBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="6"
+                                                        Padding="10,6"
+                                                        VerticalAlignment="Bottom"
+                                                        Margin="90,0,8,0">
+                                                    <StackPanel>
+                                                        <TextBlock FontSize="10" Foreground="{StaticResource BrandGreenBrush}" Text="Amount (₹)"/>
+                                                        <TextBlock FontSize="14" FontWeight="Bold"
+                                                                   Foreground="{StaticResource BrandGreenBrush}"
+                                                                   Text="{Binding TotalAmount, StringFormat={}{0:N2}}"/>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <Button Grid.Column="2"
+                                                        Classes="Danger"
+                                                        Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).RemoveCategoryCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip.Tip="Remove category"
+                                                        VerticalAlignment="Top"
+                                                        Content="✕"/>
+                                            </Grid>
+
+                                            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" Margin="0,0,0,12">
+                                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                    <TextBlock Text="Wood Type" Classes="FieldLabel"/>
+                                                    <TextBox Text="{Binding WoodType}"
+                                                             Watermark="e.g. Teak, Pine, Rosewood"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                                    <TextBlock Text="Price per Cubic Feet (₹)" Classes="FieldLabel"/>
+                                                    <TextBox Text="{Binding PricePerCubicFeet}"
+                                                             Watermark="0.00"/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <Grid Grid.Row="2"
+                                                  ColumnDefinitions="2*,2*,2*,*,*,36"
+                                                  Background="{StaticResource SurfaceMidBrush}"
+                                                  Margin="0,0,0,4">
+                                                <Border Grid.ColumnSpan="6" CornerRadius="4" Background="{StaticResource SurfaceMidBrush}" Padding="4,4"/>
+                                                <TextBlock Grid.Column="0" Text="Width (in)" Classes="FieldLabel" Margin="6,4"/>
+                                                <TextBlock Grid.Column="1" Text="Thickness (in)" Classes="FieldLabel" Margin="6,4"/>
+                                                <TextBlock Grid.Column="2" Text="Length (ft)" Classes="FieldLabel" Margin="6,4"/>
+                                                <TextBlock Grid.Column="3" Text="Qty" Classes="FieldLabel" Margin="6,4"/>
+                                                <TextBlock Grid.Column="4" Text="Cu.Ft" Classes="FieldLabel" Margin="6,4"/>
+                                                <TextBlock Grid.Column="5" Text="" Margin="4"/>
+                                            </Grid>
+
+                                            <StackPanel Grid.Row="3">
+                                                <ItemsControl ItemsSource="{Binding Pieces}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="{x:Type vm:WoodPieceViewModel}">
+                                                            <Grid ColumnDefinitions="2*,2*,2*,*,*,36"
+                                                                  Margin="0,2">
+                                                                <TextBox Grid.Column="0" Text="{Binding Width}"
+                                                                         Watermark="0" Margin="0,0,4,0"/>
+                                                                <TextBox Grid.Column="1" Text="{Binding Thickness}"
+                                                                         Watermark="0" Margin="0,0,4,0"/>
+                                                                <TextBox Grid.Column="2" Text="{Binding Length}"
+                                                                         Watermark="0" Margin="0,0,4,0"/>
+                                                                <TextBox Grid.Column="3" Text="{Binding Quantity}"
+                                                                         Watermark="1" Margin="0,0,4,0"/>
+                                                                <Border Grid.Column="4"
+                                                                        Background="{StaticResource SurfaceMidBrush}"
+                                                                        BorderBrush="{StaticResource BorderBrush}"
+                                                                        BorderThickness="1"
+                                                                        CornerRadius="5"
+                                                                        Padding="6,6">
+                                                                    <TextBlock Text="{Binding CubicFeet, StringFormat={}{0:F4}}"
+                                                                               FontSize="12"
+                                                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                                                               VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <Button Grid.Column="5"
+                                                                        Classes="Danger"
+                                                                        Command="{Binding $parent[ItemsControl].((vm:WoodCategoryViewModel)DataContext).RemovePieceCommand}"
+                                                                        CommandParameter="{Binding}"
+                                                                        Content="✕"
+                                                                        Padding="4"
+                                                                        FontSize="11"/>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <Button Classes="AddRow"
+                                                        Command="{Binding AddPieceCommand}"
+                                                        Margin="0,8,0,0"
+                                                        HorizontalAlignment="Left">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <TextBlock Text="+" FontWeight="Bold"/>
+                                                        <TextBlock Text="Add Row"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <Border Grid.Column="1"
+                        Background="{StaticResource SurfaceLightBrush}"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1,0,0,0"
+                        Padding="16,12">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <TextBlock Text="SUMMARY"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       LetterSpacing="1.5"
+                                       Foreground="{StaticResource BrandBrownBrush}"/>
+                            <Rectangle Height="2"
+                                       Fill="{StaticResource BrandGoldBrush}"
+                                       HorizontalAlignment="Left"
+                                       Width="60"
+                                       Margin="0,4,0,0"/>
+                        </StackPanel>
+
+                        <Border DockPanel.Dock="Bottom"
+                                Background="{StaticResource SurfaceMidBrush}"
+                                BorderBrush="{StaticResource BrandGoldBrush}"
+                                BorderThickness="0,2,0,0"
+                                Padding="12,10"
+                                Margin="0,8,0,0">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="GRAND TOTAL" FontSize="11" FontWeight="Bold"
+                                               LetterSpacing="1" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}"
+                                               FontSize="11"
+                                               Text="{Binding GrandTotalCubicFeet, StringFormat=Total: {0:F3} cft}"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1"
+                                           Classes="GrandTotal"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding GrandTotalAmount, StringFormat=₹{0:N2}}"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid DockPanel.Dock="Top"
+                              ColumnDefinitions="*,70,80"
+                              Margin="0,0,0,4">
+                            <TextBlock Grid.Column="0" Text="Category" Classes="FieldLabel"/>
+                            <TextBlock Grid.Column="1" Text="Cu.Ft" Classes="FieldLabel" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Column="2" Text="Amount (₹)" Classes="FieldLabel" HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding SummaryLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:SummaryLineViewModel}">
+                                        <Border Background="{Binding IsSubTotal, Converter={StaticResource BoolToBackground}}"
+                                                Padding="4,5"
+                                                Margin="0,1"
+                                                CornerRadius="4">
+                                            <Grid ColumnDefinitions="*,70,80">
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding Label}"
+                                                           FontWeight="{Binding IsPieceRow, Converter={StaticResource BoolToFontWeight}}"
+                                                           Foreground="{Binding IsPieceRow, Converter={StaticResource BoolToForeground}}"
+                                                           FontSize="12"
+                                                           TextWrapping="Wrap"/>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding CubicFeet, StringFormat={}{0:F3}}"
+                                                           FontSize="12"
+                                                           HorizontalAlignment="Right"
+                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           IsVisible="{Binding IsSubTotal}"/>
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding Amount, StringFormat={}{0:N2}}"
+                                                           FontSize="12"
+                                                           HorizontalAlignment="Right"
+                                                           FontWeight="{Binding IsPieceRow, Converter={StaticResource BoolToFontWeight}}"
+                                                           Foreground="{Binding IsPieceRow, Converter={StaticResource BoolToForeground}}"
+                                                           IsVisible="{Binding IsSubTotal}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </DockPanel>
+
+        <Border IsVisible="{Binding IsSummaryDetailVisible}"
+                Background="#80000000"
+                Padding="24">
+            <Border Background="Transparent"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Width="980"
+                    MaxWidth="980"
+                    MaxHeight="760">
+                <views:SummaryDetailView DataContext="{Binding SummaryDetailViewModel}"/>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

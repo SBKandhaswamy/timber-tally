@@ -18,7 +18,7 @@ public partial class MainWindow : Window
     {
         base.OnOpened(e);
         if (DataContext is MainViewModel vm)
-            vm.OwnerWindow = this;
+            vm.StorageProvider = StorageProvider;
     }
 
     protected override void OnKeyDown(KeyEventArgs e)

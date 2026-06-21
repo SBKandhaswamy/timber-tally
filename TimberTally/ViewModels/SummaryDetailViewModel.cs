@@ -1,19 +1,25 @@
 using ReactiveUI;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Windows.Input;
 
 namespace WoodCalculator.ViewModels;
 
 public class SummaryDetailViewModel : ReactiveObject
 {
+    private readonly System.Action? _closeRequested;
+
     public string ProjectName { get; }
     public double GrandTotalCubicFeet { get; }
     public double GrandTotalAmount    { get; }
 
     public ObservableCollection<SummaryDetailRow> Rows { get; } = new();
+    public ICommand CloseCommand { get; }
 
-    public SummaryDetailViewModel(MainViewModel main)
+    public SummaryDetailViewModel(MainViewModel main, System.Action? closeRequested = null)
     {
+        _closeRequested = closeRequested;
+        CloseCommand = ReactiveCommand.Create(() => _closeRequested?.Invoke());
         ProjectName = main.ProjectName;
 
         foreach (var cat in main.Categories)

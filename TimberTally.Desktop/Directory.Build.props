@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(TEMP)\TimberTally\desktop\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(TEMP)\TimberTally\desktop\bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

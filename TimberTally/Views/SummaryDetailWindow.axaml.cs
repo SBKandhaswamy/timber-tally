@@ -6,9 +6,13 @@ namespace WoodCalculator.Views;
 
 public partial class SummaryDetailWindow : Window
 {
-    public SummaryDetailWindow(SummaryDetailViewModel vm)
+    public SummaryDetailWindow()
     {
         InitializeComponent();
+    }
+
+    public SummaryDetailWindow(SummaryDetailViewModel vm) : this()
+    {
         DataContext = vm;
 
         // Wire Close button
